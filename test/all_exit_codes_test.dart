@@ -23,6 +23,16 @@ void main(List<String> args) {
     } on ExitException catch (e) {
       e.exitProcess();
     }
+  } else if (args[0] == 'setExitCodeException') {
+    try {
+      wrongUsage.throwExit(message, StackTrace.current);
+    } on ExitException catch (e) {
+      e.setExitCode();
+    }
+  } else if (args[0] == 'setExitCodeError') {
+    wrongUsage.setExitCode(message);
+  } else if (args[0] == 'setExitCodeSuccess') {
+    success.setExitCode(message);
   } else if (isError) {
     wrongUsage.exitProcess(message);
   } else {
@@ -213,6 +223,74 @@ void main(List<String> args) {
         'run',
         'test/temp/test_script.dart',
         'exception',
+        'true',
+      ]);
+      expect(result.exitCode, wrongUsage);
+      expect(result.stdout.toString().trim(), isEmpty);
+      expect(result.stderr.toString().trim(), 'Custom message');
+    });
+
+    test('Check setExitCode extension with custom message on error', () async {
+      final result = await Process.run('dart', [
+        'run',
+        'test/temp/test_script.dart',
+        'setExitCodeError',
+        'true',
+      ]);
+      expect(result.exitCode, wrongUsage);
+      expect(result.stdout.toString().trim(), isEmpty);
+      expect(result.stderr.toString().trim(), 'Custom message');
+    });
+
+    test('Check setExitCode extension with default message on error', () async {
+      final result = await Process.run('dart', [
+        'run',
+        'test/temp/test_script.dart',
+        'setExitCodeError',
+        'false',
+      ]);
+      expect(result.exitCode, wrongUsage);
+      expect(result.stdout.toString().trim(), isEmpty);
+      expect(
+        result.stderr.toString().trim(),
+        'The command line usage is incorrect.',
+      );
+    });
+
+    test('Check setExitCode extension with custom message on success',
+        () async {
+      final result = await Process.run('dart', [
+        'run',
+        'test/temp/test_script.dart',
+        'setExitCodeSuccess',
+        'true',
+      ]);
+      expect(result.exitCode, success);
+      expect(result.stderr.toString().trim(), isEmpty);
+      expect(result.stdout.toString().trim(), 'Custom message');
+    });
+
+    test('Check setExitCode extension with default message on success',
+        () async {
+      final result = await Process.run('dart', [
+        'run',
+        'test/temp/test_script.dart',
+        'setExitCodeSuccess',
+        'false',
+      ]);
+      expect(result.exitCode, success);
+      expect(result.stderr.toString().trim(), isEmpty);
+      expect(
+        result.stdout.toString().trim(),
+        'The operation was successful.',
+      );
+    });
+
+    test('Check ExitException.setExitCode() via test script', () async {
+      final result = await Process.run('dart', [
+        'run',
+        'test/temp/test_script.dart',
+        'setExitCodeException',
         'true',
       ]);
       expect(result.exitCode, wrongUsage);

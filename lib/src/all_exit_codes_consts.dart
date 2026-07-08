@@ -181,6 +181,22 @@ extension ExitCodeExtension on int {
     exit(this);
   }
 
+  /// Sets the global [exitCode] to this exit code without terminating the process immediately.
+  /// This allows asynchronous teardowns and finally blocks to execute gracefully.
+  ///
+  /// If [message] is provided, it is printed to stdout if the exit code is
+  /// [success], or to stderr if the exit code is an error.
+  /// If [message] is not provided, the [exitDescription] is printed instead.
+  void setExitCode([Object? message]) {
+    final msg = message ?? exitDescription;
+    if (isError) {
+      stderr.writeln(msg);
+    } else {
+      stdout.writeln(msg);
+    }
+    exitCode = this;
+  }
+
   /// Throws an [ExitException] with this exit code.
   ///
   /// This is useful in CLI architectures to bubble up an exit status gracefully
@@ -222,5 +238,10 @@ class ExitException implements Exception {
   /// Exits the process with the [exitCode] and the given [message].
   Never exitProcess() {
     exitCode.exitProcess(message);
+  }
+
+  /// Sets the global [dart:io] exitCode to this [exitCode] without terminating the process immediately.
+  void setExitCode() {
+    exitCode.setExitCode(message);
   }
 }
